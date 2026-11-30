@@ -90,7 +90,9 @@ Replace the placeholders with your actual API keys.
 ### 5. Run the Application
 
 ```bash
-uv run python main.py
+uv run uvicorn main:app --reload
+npx inngest-cli@latest dev -u http://127.0.0.1:8000/api/inngest --no-discovery
+uv run streamlit run app.py
 ```
 
 ## Qdrant Management
