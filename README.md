@@ -21,9 +21,11 @@ Upload PDF documents and ask questions based on their content. The application r
 |---|---|
 | Language | Python |
 | Workflow Orchestration | Inngest |
-| RAG Framework | LlamaIndex |
+| RAG Components | LlamaIndex (PDF reader, sentence splitter) |
 | Vector Database | Qdrant |
-| LLM | Gemini / Configured LLM provider |
+| LLM | `openai/gpt-oss-120b` on Groq |
+| Backend | FastAPI, Uvicorn |
+| Frontend | Streamlit |
 | Embeddings | Gemini Embeddings |
 | Dependency Management | uv |
 
@@ -31,10 +33,12 @@ Upload PDF documents and ask questions based on their content. The application r
 
 Before running the application, ensure you have:
 
-- Python installed
+- Python 3.14 or later
 - [uv](https://docs.astral.sh/uv/)
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/)
-- API keys required by the application
+- [Node.js](https://nodejs.org/) (provides `npx`, used to run the Inngest Dev Server)
+- A [Groq API key](https://console.groq.com/keys)
+- A [Gemini API key](https://aistudio.google.com/apikey)
 
 ## Getting Started
 
@@ -42,7 +46,7 @@ Before running the application, ensure you have:
 
 ```bash
 git clone https://github.com/soul-cell/RAG_Project.git
-cd rag-application
+cd RAG_Project
 ```
 
 ### 2. Start Qdrant Vector Database
@@ -76,24 +80,54 @@ uv sync
 
 ### 4. Configure Environment Variables
 
-Create a `.env` file in the project root directory.
+Copy the example file to create `.env` in the project root:
 
-Use the following template:
+```bash
+# macOS / Linux
+cp .env.example .env
+
+# Windows
+copy .env.example .env
+```
+
+Then replace the placeholders with your API keys:
 
 ```env
-API_KEY=your_api_key
+API_KEY=your_groq_api_key
 GEMINI_API_KEY=your_gemini_api_key
 ```
 
-Replace the placeholders with your actual API keys.
+- `API_KEY` is your **Groq** API key, used to generate answers.
+- `GEMINI_API_KEY` is used to create embeddings.
 
 ### 5. Run the Application
 
+Open **three separate terminals** in the project root and keep all of them running.
+
+**Terminal 1: FastAPI backend**
+
 ```bash
 uv run uvicorn main:app --reload
+```
+
+**Terminal 2: Inngest Dev Server**
+
+```bash
 npx inngest-cli@latest dev -u http://127.0.0.1:8000/api/inngest --no-discovery
+```
+
+**Terminal 3: Streamlit UI**
+
+```bash
 uv run streamlit run app.py
 ```
+
+### 6. Use the Application
+
+1. Open the Streamlit UI at http://localhost:8501.
+2. Upload a PDF.
+3. Open the Inngest dashboard at http://localhost:8288 and check that the ingestion run has completed.
+4. Enter a question, choose how many chunks to retrieve, and click **Ask**.
 
 ## Qdrant Management
 
@@ -123,13 +157,7 @@ docker compose down -v
 8. Pass the retrieved context to the LLM.
 9. Generate an answer along with relevant sources.
 
-## Future Improvements
 
-- Support multiple document formats.
-- Add conversation history.
-- Improve retrieval accuracy through reranking.
-- Add document-level filtering.
-- Support multiple users and document collections.
 
 ## Author
 
